@@ -48,11 +48,6 @@ router.post("/signup", async (req, res) => {
         message: "All fields are required.",
       });
     }
-    {
-      return res.status(400).json({
-        message: "All fields are required.",
-      });
-    }
 
     // 2. Normalize input
     const cleanName = name.trim();
@@ -113,7 +108,7 @@ router.post("/signup", async (req, res) => {
   } catch (error) {
     console.error("Signup Error:", error.message);
 
-    // Handle duplicate email race conditions
+    // Handle duplicate email
     if (error.code === 11000) {
       return res.status(409).json({
         message: "An account with this email already exists.",
