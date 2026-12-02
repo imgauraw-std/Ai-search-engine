@@ -1,4 +1,13 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Environment variables
 .env
-dist
+.env.*
+!.env.example
+
+# Build output
+dist/
+
+# Uploaded files
 server/uploads/

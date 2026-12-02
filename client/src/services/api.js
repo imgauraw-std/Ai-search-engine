@@ -1,61 +1,179 @@
-// All backend communication lives in this one file.
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+// Backend API configuration
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
-// TEMPORARY: while true, no backend is called. We set this to false in Phase 4.
-const USE_STUB = true
+// Disable mock responses
+const USE_STUB = false;
 
-const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+// Get authentication token
+function getAuthToken() {
+  return localStorage.getItem("nexora-token");
+}
 
-async function post(path, body) {
+// Helper function for POST requests
+async function post(path, body, requiresAuth = false) {
+  const headers = {
+    "Content-Type": "application/json",
+  };
+
+  if (requiresAuth) {
+    const token = getAuthToken();
+
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  }
+
   const res = await fetch(`${API_BASE}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers,
     body: JSON.stringify(body),
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
-  return data
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(
+      data.message || data.error || `Request failed (${res.status})`,
+    );
+  }
+
+  return data;
 }
 
-/*
-  Shape every search response must follow (the backend will match this):
-  {
-    answer: string (markdown),
-    webSources: [{ id, title, url, snippet }],
-    docSources: [{ id, filename, page, snippet }],
-    relatedQuestions: [string]
-  }
-*/
-export async function searchApi({ query, mode, style = 'normal', history = [] }) {
-  if (!USE_STUB) return post('/api/search', { query, mode, style, history })
+// Helper function for authenticated requests
+async function authenticatedRequest(path, method = "GET", body = null) {
+  const headers = {
+    Authorization: `Bearer ${getAuthToken()}`,
+  };
 
-  await wait(1000)
-  return {
-    answer: `**UI test only, not a real answer.**\n\nYou asked: "${query}" in **${mode}** mode (style: ${style}).\n\nIn Phase 4 this text will be written by Claude from real sources.`,
-    webSources:
-      mode === 'kb'
-        ? []
-        : [{ id: 1, title: 'Placeholder web source (UI test)', url: 'https://example.com', snippet: 'Real Tavily results will appear here in Phase 5.' }],
-    docSources:
-      mode === 'web'
-        ? []
-        : [{ id: 2, filename: 'placeholder.pdf', page: 1, snippet: 'Real PDF chunks will appear here in Phase 6.' }],
-    relatedQuestions: ['Placeholder related question one', 'Placeholder related question two'],
+  if (body !== null) {
+    headers["Content-Type"] = "application/json";
   }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers,
+    ...(body !== null ? { body: JSON.stringify(body) } : {}),
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(
+      data.message || data.error || `Request failed (${res.status})`,
+    );
+  }
+
+  return data;
 }
 
+// Search API
+export async function searchApi({
+  query,
+  mode,
+  style = "normal",
+  history = [],
+}) {
+  return post("/api/search", { query, mode, style, history }, true);
+}
+
+// Study API
 export async function studyApi({ topic }) {
-  if (!USE_STUB) return post('/api/study', { topic })
-  await wait(1000)
-  return {
-    answer: `**UI test only.**\n\n## Study notes: ${topic}\n\n- Definition (placeholder)\n- Key point one\n- Key point two\n\n| Term | Meaning |\n|---|---|\n| A | Placeholder |\n| B | Placeholder |`,
-  }
+  return post("/api/study", { topic }, true);
 }
 
+// Compare API
 export async function compareApi({ a, b }) {
-  if (!USE_STUB) return post('/api/compare', { a, b })
-  await wait(1000)
-  return {
-    answer: `**UI test only.**\n\n| Feature | ${a} | ${b} |\n|---|---|---|\n| Point 1 | Placeholder | Placeholder |\n| Point 2 | Placeholder | Placeholder |`,
+  return post("/api/compare", { a, b }, true);
+}
+
+// PDF Upload API
+export async function uploadDocumentApi(file) {
+  const formData = new FormData();
+
+  formData.append("file", file);
+
+  const headers = {};
+  const token = getAuthToken();
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
+
+  const res = await fetch(`${API_BASE}/api/document/upload`, {
+    method: "POST",
+    headers,
+    body: formData,
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(
+      data.message || data.error || `Upload failed (${res.status})`,
+    );
+  }
+
+  return data;
+}
+
+// Document Question-Answering API
+export const askDocumentApi = ({ documentText, question, history = [] }) =>
+  post(
+    "/api/document/ask",
+    {
+      documentText,
+      question,
+      history,
+    },
+    true,
+  );
+
+// Authentication APIs
+export async function signupApi({ name, email, password }) {
+  return post("/api/auth/signup", { name, email, password });
+}
+
+export async function loginApi({ email, password }) {
+  return post("/api/auth/login", { email, password });
+}
+
+export async function profileApi(token) {
+  const res = await fetch(`${API_BASE}/api/auth/profile`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(data.message || `Request failed (${res.status})`);
+  }
+
+  return data;
+}
+
+// ===============================
+// Persistent History APIs
+// ===============================
+
+// Fetch history
+export async function fetchHistoryApi() {
+  return authenticatedRequest("/api/history");
+}
+
+// Save history
+export async function saveHistoryApi(historyItem) {
+  return authenticatedRequest("/api/history", "POST", historyItem);
+}
+
+// Delete one history entry
+export async function deleteHistoryApi(id) {
+  return authenticatedRequest(`/api/history/${id}`, "DELETE");
+}
+
+// Clear all history
+export async function clearHistoryApi() {
+  return authenticatedRequest("/api/history", "DELETE");
 }
