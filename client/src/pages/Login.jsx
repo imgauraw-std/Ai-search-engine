@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { ArrowRight, Eye, EyeOff, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import Logo from "../components/Logo";
+import Logo, { SeekMark } from "../components/Logo";
 
-export default function Login({ onSignup, onSuccess }) {
+export default function Login({ onSignup, onSuccess, theme, onToggleTheme }) {
   const { login } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -55,54 +55,61 @@ export default function Login({ onSignup, onSuccess }) {
       <div className="auth-shell">
         <section className="auth-showcase">
           <div className="auth-brand">
-            <Logo size={34} />
+            <Logo size={30} withTagline />
           </div>
 
           <div className="showcase-content">
             <div className="showcase-badge">
-              <Sparkles size={14} />
-              <span>THE FUTURE OF SEARCH</span>
+              <span>SEEK WITH US</span>
             </div>
 
             <h1>
-              Explore beyond
+              Seek clarity.
               <br />
-              <span>the ordinary.</span>
+              <span>Find what matters.</span>
             </h1>
 
             <p>
-              One intelligent space for discovering knowledge, understanding
-              ideas and exploring what's possible.
+              A minimal workspace for searching the web, studying concepts, and
+              reading your documents without the noise.
             </p>
 
-            <div className="showcase-visual">
+            <div className="showcase-visual" aria-hidden="true">
               <div className="orbit orbit-one" />
               <div className="orbit orbit-two" />
               <div className="orbit-core">
-                <Sparkles size={34} />
+                <SeekMark size={32} />
               </div>
-              <div className="orbit-dot dot-one" />
-              <div className="orbit-dot dot-two" />
-              <div className="orbit-dot dot-three" />
             </div>
           </div>
 
           <div className="showcase-footer">
-            <span>Think deeper. Discover more.</span>
-            <span>© 2026 Nexora</span>
+            <span>Seek with us</span>
+            <span>© 2026 Seek</span>
           </div>
         </section>
 
         <section className="auth-panel">
+          {onToggleTheme && (
+            <button
+              type="button"
+              className="auth-theme-toggle"
+              onClick={onToggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+          )}
           <div className="auth-mobile-brand">
-            <Logo size={30} />
+            <Logo size={28} withTagline />
           </div>
 
           <div className="auth-form-container">
             <div className="auth-heading">
               <span className="auth-eyebrow">WELCOME BACK</span>
-              <h2>Sign in to Nexora</h2>
-              <p>Your next discovery starts here.</p>
+              <h2>Sign in to Seek</h2>
+              <p>Continue where you left off.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="auth-form">
@@ -168,7 +175,7 @@ export default function Login({ onSignup, onSuccess }) {
             </form>
 
             <div className="auth-divider">
-              <span>NEW TO NEXORA?</span>
+              <span>NEW TO SEEK?</span>
             </div>
 
             <p className="auth-switch">
@@ -180,7 +187,7 @@ export default function Login({ onSignup, onSuccess }) {
           </div>
 
           <div className="auth-panel-footer">
-            Your space for intelligent discovery.
+            Seek with us.
           </div>
         </section>
       </div>

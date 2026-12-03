@@ -53,7 +53,7 @@ export default function App() {
 
   // Wait until the saved login session is checked
   if (loading) {
-    return <div className="auth-loading">Loading Nexora...</div>;
+    return <div className="auth-loading">Loading Seek...</div>;
   }
 
   // Show authentication pages to logged-out users
@@ -62,16 +62,20 @@ export default function App() {
       <Login
         onSignup={() => setAuthView("signup")}
         onSuccess={() => navigate("home")}
+        theme={theme}
+        onToggleTheme={toggle}
       />
     ) : (
       <Signup
         onLogin={() => setAuthView("login")}
         onSuccess={() => navigate("home")}
+        theme={theme}
+        onToggleTheme={toggle}
       />
     );
   }
 
-  // Main Nexora application
+  // Main Seek application
   return (
     <div className="app">
       <Sidebar

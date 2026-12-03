@@ -17,7 +17,7 @@ const searchHistorySchema = new mongoose.Schema(
 
     mode: {
       type: String,
-      enum: ["web", "study", "compare", "documents"],
+      enum: ["web", "kb", "hybrid", "study", "compare", "documents"],
       default: "web",
     },
 

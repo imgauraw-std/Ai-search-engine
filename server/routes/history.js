@@ -41,7 +41,14 @@ router.post("/", async (req, res) => {
       });
     }
 
-    const allowedModes = ["web", "study", "compare", "documents"];
+    const allowedModes = [
+      "web",
+      "kb",
+      "hybrid",
+      "study",
+      "compare",
+      "documents",
+    ];
 
     if (!allowedModes.includes(mode)) {
       return res.status(400).json({
