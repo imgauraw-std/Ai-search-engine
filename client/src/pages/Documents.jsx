@@ -1,13 +1,5 @@
 import { useRef, useState } from "react";
-import {
-  UploadCloud,
-  FileText,
-  Send,
-  Loader2,
-  X,
-  MessageCircle,
-  Sparkles,
-} from "lucide-react";
+import { UploadCloud, FileText, Send, Loader2, X, MessageCircle } from "lucide-react";
 import { uploadDocumentApi, askDocumentApi } from "../services/api";
 
 export default function Documents({ onAddHistory }) {
@@ -206,7 +198,7 @@ export default function Documents({ onAddHistory }) {
           <div className="document-conversation">
             {messages.length === 0 && !asking && (
               <div className="document-empty-state">
-                <Sparkles size={25} />
+                <FileText size={24} />
                 <h4>What would you like to know?</h4>
                 <p>
                   Ask a question about your uploaded document to get started.
@@ -217,7 +209,7 @@ export default function Documents({ onAddHistory }) {
             {messages.map((message, index) => (
               <div key={index} className={`document-message ${message.role}`}>
                 <div className="document-message-label">
-                  {message.role === "user" ? "You" : "Nexora AI"}
+                  {message.role === "user" ? "You" : "Seek"}
                 </div>
 
                 <div className="document-message-content">

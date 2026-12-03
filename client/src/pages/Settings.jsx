@@ -20,7 +20,7 @@ export default function Settings({ theme, onToggleTheme, defaultMode, onDefaultM
       <div className="setting-row">
         <div>
           <strong>Default search mode</strong>
-          <p className="muted small">Used when you open NEXORA AI</p>
+          <p className="muted small">Used when you open Seek</p>
         </div>
         <ModeSelector mode={defaultMode} onChange={onDefaultModeChange} />
       </div>
